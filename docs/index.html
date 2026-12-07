@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brawl Grow</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"></script>
 <style>
   :root {
     --bg: #0e0b16; --panel: #17121f; --panel2: #1e1828; --line: #2c2438; --text: #f1edf7; --dim: #9b91ab; --faint: #6b6279;
@@ -43,6 +44,11 @@
   .pcard:hover { transform: translateY(-3px); border-color: #4a3d5e; }
   .pcard.maxed { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b44, 0 0 30px #f59e0b22; }
   img.stage-pet { object-fit: contain; display: block; }
+  model-viewer.stage-pet { display: block; height: auto; background: transparent; --poster-color: transparent; --progress-bar-color: #a3e635; }
+  .hero model-viewer.stage-pet { height: 320px; } .pcard model-viewer.stage-pet { height: 184px; } .evo-track model-viewer { width: 100%; height: 110px; }
+  .big3d model-viewer.stage-pet { width: 100%; height: 360px; margin-top: 12px; }
+  model-viewer.legend { filter: drop-shadow(0 0 18px #fbbf2499); }
+  .evo-track .s.locked model-viewer { filter: brightness(0) opacity(.35); }
   img.stage-pet.legend { filter: drop-shadow(0 0 18px #fbbf2499); }
   .pcard .stage-pet { width: 100%; aspect-ratio: 1.25; }
   .pcard .nm { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -125,6 +131,8 @@
   // Any image that's missing falls back to the built-in drawing.
   var ART_EXT = "png";
   var ART = {};
+  // 3D models (e.g. from Meshy): docs/pets/<pet id>/<stage 0-5>.glb. A model beats an image, an image beats the drawing.
+  var MODELS = {};
 
   // ---- Growth rules (see README) ----
   var WIN_XP = 10;                     // every win
@@ -277,7 +285,13 @@
   }
 
   function artSrc(d, s) { return "pets/" + d.id + "/" + s + "." + ART_EXT; }
+  function modelSrc(d, s) { return "pets/" + d.id + "/" + s + ".glb"; }
   function petArt(d, s, prog, opts) {
+    opts = opts || {};
+    if (MODELS[d.id + "/" + s]) {
+      var ctl = opts.controls ? ' camera-controls disable-zoom onclick="event.stopPropagation()"' : "";
+      return '<model-viewer class="stage-pet' + (s === 5 ? " legend" : "") + '" src="' + modelSrc(d, s) + '" alt="' + esc(d.name + " — " + STAGES[s]) + '" auto-rotate rotation-per-second="25deg" autoplay interaction-prompt="none" shadow-intensity="1" exposure="1.1"' + ctl + '></model-viewer>';
+    }
     if (ART[d.id + "/" + s]) return '<img class="stage-pet art' + (s === 5 ? " legend" : "") + '" src="' + artSrc(d, s) + '" alt="' + esc(d.name + " — " + STAGES[s]) + '">';
     return petSVG(d, s, prog, opts);
   }
@@ -285,6 +299,9 @@
     var jobs = [];
     PETS.forEach(function (d) { STAGES.forEach(function (_, s) {
       jobs.push(new Promise(function (ok) { var im = new Image(); im.onload = function () { ART[d.id + "/" + s] = 1; ok(); }; im.onerror = function () { ok(); }; im.src = artSrc(d, s); }));
+    }); });
+    PETS.forEach(function (d) { STAGES.forEach(function (_, s) {
+      jobs.push(fetch(modelSrc(d, s), { method: "HEAD" }).then(function (r) { if (r.ok) MODELS[d.id + "/" + s] = 1; }).catch(function () {}));
     }); });
     return Promise.all(jobs);
   }
@@ -387,6 +404,7 @@
   function openPet(id) {
     var pt = state.pets[id], d = pt.def;
     var h = '<button class="x" id="x" aria-label="Close">×</button><div class="kicker">' + esc(d.modeLabel) + "</div><h1 style=\"margin:4px 0 8px\">" + esc(d.name) + " " + stageTag(pt) + "</h1>" + bar(pt);
+    if (MODELS[d.id + "/" + pt.stage]) h += '<div class="big3d">' + petArt(d, pt.stage, pt.prog, { controls: true }) + '<div class="barlbl" style="justify-content:center">Drag to spin</div></div>';
     h += '<div class="evo-track">';
     STAGES.forEach(function (nm, i) {
       var locked = i > pt.stage;
@@ -395,7 +413,7 @@
     h += "</div><div class=\"feeders\" style=\"margin-bottom:14px\">" + feederLine(pt) + "</div>";
     h += '<div class="feed">';
     var hist = pt.history.slice().reverse().slice(0, 30);
-    if (!hist.length) h += '<div class="row"><span style="grid-column:1/-1">No wins in ' + esc(d.modeLabel) + " yet.</span></div>";
+    if (!hist.length) h += '<div class="row"><span style="grid-column:1/-1">' + (d.mode ? "No " + esc(d.modeLabel) + " wins yet." : "No wins yet.") + "</span></div>";
     hist.forEach(function (e) {
       var who = e.grades.map(function (g) { return esc(g.who) + " (" + esc(title(g.brawler || "")) + ') <span class="g g-' + esc(g.letter) + '">' + esc(g.letter) + "</span>"; }).join(" · ");
       h += '<div class="row"><span class="t">' + esc(when(e.t)) + "</span><span><b>" + esc(e.map) + "</b> · " + esc(modeName(e.mode)) + "<br><span style=\"color:var(--dim);font-size:12px\">" + who + "</span>" +

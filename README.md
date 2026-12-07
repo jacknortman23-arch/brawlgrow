@@ -29,6 +29,10 @@ Drop images in `docs/pets/<pet>/<stage>.png`:
 
 Stages are numbered `0` Egg, `1` Baby, `2` Kid, `3` Teen, `4` Adult, `5` LEGEND. For example, Crownie's legend form is `docs/pets/duo/5.png`. Square PNGs with transparent backgrounds look best. Any image that's missing uses the built-in drawing.
 
+### 3D models
+
+A `.glb` file (Meshy's GLB export) in the same spot, like `docs/pets/duo/5.glb`, shows as a spinning 3D model instead. Clicking a pet opens a big version you can drag to spin. Animations in the file play automatically. The page uses a 3D model if there is one, then an image, then the drawing. Keep each file under about 10 MB so the page loads fast (lower the polycount or texture size in Meshy if needed).
+
 ## How they grow
 
 - Win: **10 XP**. Losses and draws give nothing.
