@@ -9,6 +9,26 @@ Pets that grow when YAWOOZEE and cozzlo win ranked, built on the [brawl-ranked2]
 
 Each one goes Egg → Baby → Kid → Teen → Adult → **LEGEND** (maxed). Every stage gets cooler: ears and tails grow, then patterns, mode gear (gem, ball, star, gloves, flame, loot bag), wings and sparkles, and finally a crown and a glowing aura.
 
+## Reset
+
+Pets started from zero on **Dec 7, 2026 at 11:54 AM Pacific**. Only wins after that count. To reset again, change `START` at the top of the script in `docs/index.html`.
+
+## Custom pet art
+
+Drop images in `docs/pets/<pet>/<stage>.png`:
+
+| Pet | Folder |
+|---|---|
+| Crownie | `duo` |
+| Gemmy | `gemGrab` |
+| Kickers | `brawlBall` |
+| Starla | `bounty` |
+| Bonk | `knockout` |
+| Ember | `hotZone` |
+| Vault | `heist` |
+
+Stages are numbered `0` Egg, `1` Baby, `2` Kid, `3` Teen, `4` Adult, `5` LEGEND. For example, Crownie's legend form is `docs/pets/duo/5.png`. Square PNGs with transparent backgrounds look best. Any image that's missing uses the built-in drawing.
+
 ## How they grow
 
 - Win: **10 XP**. Losses and draws give nothing.
