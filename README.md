@@ -31,7 +31,7 @@ Stages are numbered `0` Egg, `1` Baby, `2` Kid, `3` Teen, `4` Adult, `5` LEGEND.
 
 ### 3D models
 
-A `.glb` file (Meshy's GLB export) in the same spot, like `docs/pets/duo/5.glb`, shows as a spinning 3D model instead. Clicking a pet opens a big version you can drag to spin. Animations in the file play automatically. The page uses a 3D model if there is one, then an image, then the drawing. Keep each file under about 10 MB so the page loads fast (lower the polycount or texture size in Meshy if needed).
+A `.glb` file (Meshy's GLB export) in the same spot, like `docs/pets/duo/5.glb`, shows as a spinning 3D model instead. Clicking a pet opens a big version you can drag to spin. Animations in the file play automatically. The page uses a 3D model if there is one, then an image, then the drawing. Keep each file under about 10 MB so the page loads fast. Meshy exports are often 50–100 MB, so shrink them first, e.g. `npx @gltf-transform/cli optimize in.glb out.glb --compress false --texture-compress webp --texture-size 1024 --simplify-ratio 0.05` (no meshopt/Draco, so the page needs no extra decoders).
 
 ## How they grow
 
