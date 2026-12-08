@@ -145,13 +145,13 @@
 
   // One pet for the duo (every win) and one per ranked mode (wins in that mode).
   var PETS = [
-    { id: "duo",       name: "Crownie",   mode: null,        modeLabel: "Every ranked win", species: "dragon", c1: "#fbbf24", c2: "#f59e0b", c3: "#fff3c4", steps: DUO_STEPS, gear: "crown" },
-    { id: "gemGrab",   name: "Gemmy",     mode: "gemGrab",   modeLabel: "Gem Grab",  species: "fox",    c1: "#a78bfa", c2: "#7c3aed", c3: "#ede9fe", steps: MODE_STEPS, gear: "gem" },
-    { id: "brawlBall", name: "Kickers",   mode: "brawlBall", modeLabel: "Brawl Ball", species: "pup",   c1: "#fb923c", c2: "#ea580c", c3: "#ffedd5", steps: MODE_STEPS, gear: "ball" },
-    { id: "bounty",    name: "Starla",    mode: "bounty",    modeLabel: "Bounty",    species: "cat",    c1: "#38bdf8", c2: "#0284c7", c3: "#e0f2fe", steps: MODE_STEPS, gear: "star" },
-    { id: "knockout",  name: "Bonk",      mode: "knockout",  modeLabel: "Knockout",  species: "bunny",  c1: "#f472b6", c2: "#db2777", c3: "#fce7f3", steps: MODE_STEPS, gear: "glove" },
-    { id: "hotZone",   name: "Ember",     mode: "hotZone",   modeLabel: "Hot Zone",  species: "dino",   c1: "#f87171", c2: "#dc2626", c3: "#fee2e2", steps: MODE_STEPS, gear: "flame" },
-    { id: "heist",     name: "Vault",     mode: "heist",     modeLabel: "Heist",     species: "bear",   c1: "#4ade80", c2: "#16a34a", c3: "#dcfce7", steps: MODE_STEPS, gear: "bag" }
+    { id: "duo",       name: "King",   mode: null,        modeLabel: "Every ranked win", species: "dragon", c1: "#fbbf24", c2: "#f59e0b", c3: "#fff3c4", steps: DUO_STEPS, gear: "crown" },
+    { id: "gemGrab",   name: "Prizm",     mode: "gemGrab",   modeLabel: "Gem Grab",  species: "fox",    c1: "#a78bfa", c2: "#7c3aed", c3: "#ede9fe", steps: MODE_STEPS, gear: "gem" },
+    { id: "brawlBall", name: "Striker",   mode: "brawlBall", modeLabel: "Brawl Ball", species: "pup",   c1: "#fb923c", c2: "#ea580c", c3: "#ffedd5", steps: MODE_STEPS, gear: "ball" },
+    { id: "bounty",    name: "Marshal",    mode: "bounty",    modeLabel: "Bounty",    species: "cat",    c1: "#38bdf8", c2: "#0284c7", c3: "#e0f2fe", steps: MODE_STEPS, gear: "star" },
+    { id: "knockout",  name: "Scope",      mode: "knockout",  modeLabel: "Knockout",  species: "bunny",  c1: "#f472b6", c2: "#db2777", c3: "#fce7f3", steps: MODE_STEPS, gear: "glove" },
+    { id: "hotZone",   name: "Zoner",     mode: "hotZone",   modeLabel: "Hot Zone",  species: "dino",   c1: "#f87171", c2: "#dc2626", c3: "#fee2e2", steps: MODE_STEPS, gear: "flame" },
+    { id: "heist",     name: "Stash",     mode: "heist",     modeLabel: "Heist",     species: "bear",   c1: "#4ade80", c2: "#16a34a", c3: "#dcfce7", steps: MODE_STEPS, gear: "bag" }
   ];
 
   var state = { pets: null, log: [], source: "", games: 0, wins: 0 };
@@ -395,7 +395,7 @@
     h += "</div>";
 
     h += '<h2>How they grow</h2><div class="rules">Every ranked <b>win</b> gives <b>' + WIN_XP + ' XP</b>, plus <b>+' + GRADE_BONUS.S + '</b> for each of you with an S grade and <b>+' + GRADE_BONUS.A + '</b> for each A. Losses and draws don\'t feed anyone. ' +
-      "Crownie eats every win; each mode pet only eats wins from its own mode. Stages: " + STAGES.join(" → ") + ". Mode pets max at <b>" + MODE_STEPS[5] + " XP</b>, Crownie at <b>" + DUO_STEPS[5] + " XP</b>.</div>";
+      "King eats every win; each mode pet only eats wins from its own mode. Stages: " + STAGES.join(" → ") + ". Mode pets max at <b>" + MODE_STEPS[5] + " XP</b>, King at <b>" + DUO_STEPS[5] + " XP</b>.</div>";
 
     $("main").innerHTML = h;
     Array.prototype.forEach.call(document.querySelectorAll("[data-pet]"), function (el) { el.onclick = function () { openPet(el.getAttribute("data-pet")); }; });
