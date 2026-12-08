@@ -1,4 +1,4 @@
-# Brawl Grow
+# Grow a Hero
 
 Pets that grow when YAWOOZEE and cozzlo win ranked, built on the [brawl-ranked2](https://github.com/yawoozee/brawl-ranked2) stats.
 
