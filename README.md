@@ -37,9 +37,9 @@ A `.glb` file (Meshy's GLB export) in the same spot, like `docs/pets/duo/5.glb`,
 
 - Win: **10 XP**. Losses and draws give nothing.
 - Bonus per duo player in that win: **S grade +5**, **A grade +2**.
-- Mode pets: Baby 40 · Kid 150 · Teen 400 · Adult 900 · **LEGEND 1,800 XP** (about 145 wins in that mode).
-- Crownie: Baby 150 · Kid 600 · Teen 1,800 · Adult 4,500 · **LEGEND 10,000 XP** (about 800 wins).
-- Early stages come fast; the last two are a long grind on purpose.
+- Mode pets: Baby 150 · Kid 400 · Teen 800 · Adult 1,200 · **LEGEND 1,800 XP** (about 145 wins in that mode).
+- Crownie: Baby 600 · Kid 1,800 · Teen 3,500 · Adult 6,000 · **LEGEND 10,000 XP** (about 800 wins).
+- Hatching an egg takes about 12 wins in that mode (about 48 wins for Crownie).
 - The page remembers what stage each pet was at the last time you looked and pops a banner when one has grown.
 
 Settings live at the top of the script in `docs/index.html` (`WIN_XP`, `GRADE_BONUS`, `MODE_STEPS`, `DUO_STEPS`).
