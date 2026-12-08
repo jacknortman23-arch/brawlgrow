@@ -7,7 +7,19 @@ Pets that grow when YAWOOZEE and cozzlo win ranked, built on the [brawl-ranked2]
 - **King** (duo pet): eats every ranked win
 - **Prizm**: Gem Grab · **Striker**: Brawl Ball · **Marshal**: Bounty · **Scope**: Knockout · **Zoner**: Hot Zone · **Stash**: Heist
 
-Each one goes Egg → Baby → Kid → Teen → Adult → **LEGEND** (maxed). Every stage gets cooler: ears and tails grow, then patterns, mode gear (gem, ball, star, gloves, flame, loot bag), wings and sparkles, and finally a crown and a glowing aura.
+Each one goes Egg → Baby → Kid → Teen → Adult → its own final title (maxed):
+
+| Pet | Final stage |
+|---|---|
+| King | UNDISPUTED |
+| Prizm | CRYSTAL WARLORD |
+| Striker | GOLDEN BOOT |
+| Marshal | MOST WANTED |
+| Scope | NO SCOPE |
+| Zoner | IN THE ZONE |
+| Stash | BIG BANK |
+
+Change them with `legend:` on each pet in `docs/index.html`. Every stage gets cooler: ears and tails grow, then patterns, mode gear (gem, ball, star, gloves, flame, loot bag), wings and sparkles, and finally a crown and a glowing aura.
 
 ## Reset
 
