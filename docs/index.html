@@ -173,26 +173,28 @@
     var log = [], wins = 0;
 
     games.forEach(function (g) {
-      if (g.result !== "victory") return;
-      wins++;
+      // Wins always feed. Any game (win, loss or draw) also feeds for each S or A grade.
+      var won = g.result === "victory";
+      if (won) wins++;
       var bonus = 0, grades = [];
       (g.ours || []).forEach(function (p) {
         var who = DUO[p.tag]; if (!who) return;
         var L = p.grade && p.grade.letter; bonus += GRADE_BONUS[L] || 0;
-        grades.push({ who: who, letter: L || "?", brawler: p.brawler && p.brawler.name, xp: WIN_XP / 2 + (GRADE_BONUS[L] || 0) });
+        grades.push({ who: who, letter: L || "?", brawler: p.brawler && p.brawler.name, xp: (won ? WIN_XP / 2 : 0) + (GRADE_BONUS[L] || 0) });
       });
-      var gain = WIN_XP + bonus;
+      var gain = (won ? WIN_XP : 0) + bonus;
+      if (!gain) return;
       var targets = [pets.duo]; if (pets[g.mode]) targets.push(pets[g.mode]);
       var evolved = [];
       targets.forEach(function (pt) {
         var before = stageOf(pt.def.steps, pt.xp);
-        pt.xp += gain; pt.wins++;
+        pt.xp += gain; if (won) pt.wins++;
         grades.forEach(function (gr) { pt.fed[gr.who] += gr.xp; });
         var after = stageOf(pt.def.steps, pt.xp);
-        pt.history.push({ t: g.time, map: g.map, mode: g.mode, gain: gain, grades: grades, evo: after > before ? after : null });
+        pt.history.push({ t: g.time, won: won, map: g.map, mode: g.mode, gain: gain, grades: grades, evo: after > before ? after : null });
         if (after > before) evolved.push({ pet: pt.def, stage: after });
       });
-      log.push({ t: g.time, map: g.mode ? g.map : "", mode: g.mode, gain: gain, grades: grades, pets: targets.map(function (x) { return x.def; }), evolved: evolved });
+      log.push({ t: g.time, won: won, map: g.mode ? g.map : "", mode: g.mode, gain: gain, grades: grades, pets: targets.map(function (x) { return x.def; }), evolved: evolved });
     });
 
     Object.keys(pets).forEach(function (k) {
@@ -387,16 +389,16 @@
 
     h += "<h2>Recent feedings</h2><div class=\"feed\">";
     var recent = state.log.slice(0, 15);
-    if (!recent.length) h += '<div class="row"><span style="grid-column:1/-1">No wins since the reset yet. Go win one and feed them!</span></div>';
+    if (!recent.length) h += '<div class="row"><span style="grid-column:1/-1">Nothing fed since the reset yet. Win a game or get an A or S to feed them!</span></div>';
     recent.forEach(function (e) {
       var who = e.grades.map(function (g) { return esc(g.who) + ' <span class="g g-' + esc(g.letter) + '">' + esc(g.letter) + "</span>"; }).join(" · ");
       var evo = e.evolved.map(function (v) { return '<span class="evo">✨ ' + esc(v.pet.name) + " → " + esc(stageName(v.pet, v.stage)) + "</span>"; }).join(" ");
-      h += '<div class="row"><span class="t">' + esc(when(e.t)) + "</span><span>Win on <b>" + esc(e.map) + "</b> (" + esc(modeName(e.mode)) + ") fed " +
+      h += '<div class="row"><span class="t">' + esc(when(e.t)) + "</span><span>" + (e.won ? "Win" : "Loss") + " on <b>" + esc(e.map) + "</b> (" + esc(modeName(e.mode)) + ") fed " +
         e.pets.map(function (p) { return esc(p.name); }).join(" + ") + "<br><span style=\"color:var(--dim);font-size:12px\">" + who + "</span> " + evo + '</span><span class="xp">+' + e.gain + " XP</span></div>";
     });
     h += "</div>";
 
-    h += '<h2>How they grow</h2><div class="rules">Every ranked <b>win</b> gives <b>' + WIN_XP + ' XP</b>, plus <b>+' + GRADE_BONUS.S + '</b> for each of you with an S grade and <b>+' + GRADE_BONUS.A + '</b> for each A. Losses and draws don\'t feed anyone. ' +
+    h += '<h2>How they grow</h2><div class="rules">Every ranked <b>win</b> gives <b>' + WIN_XP + ' XP</b>. In <b>any</b> game, win or lose, each of you with an <b>S</b> grade adds <b>+' + GRADE_BONUS.S + '</b> and each <b>A</b> adds <b>+' + GRADE_BONUS.A + '</b>. ' +
       "King eats every win; each mode pet only eats wins from its own mode. Stages: " + STAGES.join(" → ") + ". Mode pets max at <b>" + MODE_STEPS[5] + " XP</b>, King at <b>" + DUO_STEPS[5] + " XP</b>.</div>";
 
     $("main").innerHTML = h;
@@ -415,7 +417,7 @@
     h += "</div><div class=\"feeders\" style=\"margin-bottom:14px\">" + feederLine(pt) + "</div>";
     h += '<div class="feed">';
     var hist = pt.history.slice().reverse().slice(0, 30);
-    if (!hist.length) h += '<div class="row"><span style="grid-column:1/-1">' + (d.mode ? "No " + esc(d.modeLabel) + " wins yet." : "No wins yet.") + "</span></div>";
+    if (!hist.length) h += '<div class="row"><span style="grid-column:1/-1">' + (d.mode ? "Nothing fed from " + esc(d.modeLabel) + " yet." : "Nothing fed yet.") + "</span></div>";
     hist.forEach(function (e) {
       var who = e.grades.map(function (g) { return esc(g.who) + " (" + esc(title(g.brawler || "")) + ') <span class="g g-' + esc(g.letter) + '">' + esc(g.letter) + "</span>"; }).join(" · ");
       h += '<div class="row"><span class="t">' + esc(when(e.t)) + "</span><span><b>" + esc(e.map) + "</b> · " + esc(modeName(e.mode)) + "<br><span style=\"color:var(--dim);font-size:12px\">" + who + "</span>" +
