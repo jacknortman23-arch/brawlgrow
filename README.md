@@ -49,8 +49,8 @@ A `.glb` file (Meshy's GLB export) in the same spot, like `docs/pets/duo/5.glb`,
 
 - Win: **10 XP**.
 - Any game, win or lose: **+5** for each duo player with an S grade, **+2** for each A.
+- **Rare-mode boost:** a mode hero's XP is multiplied by (average XP earned per mode ÷ XP earned in its mode, across all tracked games), rounded to 0.5 and kept between 1× and 4×. It's recalculated from your whole ranked history every time the page loads, so since Heist is rare and hard to win, Stash earns about 3× per game; common modes stay at 1×. King always gets the normal amount.
 - Mode pets: Baby 75 · Kid 200 · Teen 400 · Adult 650 · **Final 900 XP** (about 72 wins in that mode).
-- Stash (Heist is rare): Baby 20 · Kid 55 · Teen 110 · Adult 180 · **BIG BANK 250 XP**.
 - King: Baby 300 · Kid 900 · Teen 1,800 · Adult 3,000 · **Final 5,000 XP** (about 400 wins).
 - Hatching an egg takes about 6 wins in that mode (about 24 wins for King).
 - The page remembers what stage each pet was at the last time you looked and pops a banner when one has grown.
