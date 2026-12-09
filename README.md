@@ -65,3 +65,11 @@ Reads `https://yawoozee.github.io/brawl-ranked2/battles.json` live and refreshes
 ## Hosting
 
 GitHub Pages → Deploy from branch → `main` / `docs`.
+
+## Seasons and the Locker
+
+- Each season lasts one month. **Season 1** runs Dec 7, 2026 → Jan 7, 2027. Only games inside a season feed that season's heroes.
+- When a season ends, its heroes are kept in the **Locker** with every stage you reached (each stage is a "style"), and the next season's heroes start from eggs.
+- The Locker is rebuilt from the ranked data every time, so it's the same on every device. Click any unlocked style to view it in 3D with the date you unlocked it.
+- **Adding Season 2:** in `docs/index.html`, copy `S1_HEROES` to `S2_HEROES`, change names/legends/colors, set each `dir` to `pets/s2/<id>`, put the models in `docs/pets/s2/<id>/0.glb`…`5.glb`, and add the Season 2 line to `SEASONS` (a commented example is there).
+- If a season ends before the next one is added, the main page shows the finished heroes with a "Season over" banner until the new season is added.

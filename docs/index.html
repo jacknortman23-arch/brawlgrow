@@ -12,10 +12,10 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: radial-gradient(1200px 600px at 50% -200px, #2a1d3f 0%, var(--bg) 60%) fixed; color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  header { display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 22px; border-bottom: 1px solid var(--line); }
   .logo { font-weight: 900; font-size: 20px; letter-spacing: .5px; }
   .logo b { color: var(--xp); }
-  .status { margin-left: auto; color: var(--dim); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .status { margin-left: auto; white-space: nowrap; color: var(--dim); font-size: 12px; display: flex; align-items: center; gap: 6px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--xp); box-shadow: 0 0 8px var(--xp); }
   .dot.off { background: var(--faint); box-shadow: none; }
   main { max-width: 1120px; margin: 0 auto; padding: 22px; }
@@ -99,6 +99,34 @@
   @media (prefers-reduced-motion: reduce) { .bob, .wobble, .blink, .spark, .aura, .flap { animation: none; } }
 
 
+
+  .tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .tabs a { color: var(--dim); text-decoration: none; font-weight: 800; font-size: 13px; padding: 6px 14px; border-radius: 999px; }
+  .tabs a.on { background: var(--panel2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+  .season-pill { font-size: 12px; font-weight: 800; color: var(--gold); background: #fbbf2414; border: 1px solid #fbbf2440; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .season-banner { background: linear-gradient(90deg, #f59e0b22, #f472b622); border: 1px solid #f59e0b55; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; font-weight: 700; }
+  .locker-season { margin-bottom: 34px; }
+  .locker-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .locker-head h3 { margin: 0; font-size: 24px; }
+  .locker-head .meta { color: var(--dim); font-size: 13px; }
+  .locker-head .count { margin-left: auto; font-weight: 900; color: var(--xp); }
+  .lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .lcard { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+  .lcard.maxed { border-color: #f59e0b; box-shadow: 0 0 24px #f59e0b22; }
+  .lcard .stage-pet { width: 100%; aspect-ratio: 1.25; }
+  .lcard model-viewer.stage-pet { height: 170px; aspect-ratio: auto; outline: none; }
+  .lcard .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .lcard .nm b { font-size: 17px; }
+  .lcard .sub { color: var(--dim); font-size: 12px; margin-bottom: 8px; }
+  .styles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .styles .style-chip:not(.final) { font-size: 10px; padding: 6px 2px; }
+  .style-chip { font: inherit; font-size: 11px; font-weight: 800; padding: 6px 4px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .style-chip.final { grid-column: 1 / -1; }
+  .style-chip:hover { border-color: var(--xp); }
+  .style-chip.locked { color: var(--faint); cursor: default; background: transparent; border-style: dashed; }
+  .style-chip.locked:hover { border-color: var(--line); }
+  .style-chip.final:not(.locked) { background: linear-gradient(90deg, #f59e0b, #f472b6); color: #1a1020; border: none; }
+
   /* ---- hatch / evolve animation ---- */
   .hatch { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(circle at 50% 45%, #2a1d3f 0%, #07040c 70%); cursor: pointer; overflow: hidden; }
   .hatch.on { display: flex; }
@@ -153,6 +181,8 @@
 <body>
 <header>
   <div class="logo">GROW A <b>HERO</b></div>
+  <nav class="tabs"><a href="#" data-view="heroes" class="on">Heroes</a><a href="#locker" data-view="locker">Locker</a></nav>
+  <div class="season-pill" id="seasonPill"></div>
   <div class="status"><span class="dot off" id="dot"></span><span id="status">Waking the pets…</span></div>
 </header>
 <main id="main"><div class="loading">Waking the pets…</div></main>
@@ -169,8 +199,6 @@
   var SNAPSHOT_URL = "battles.json"; // fallback copy in this repo
   var REFRESH_MS = 5 * 60 * 1000;
 
-  // Pets start from zero at this moment; only games after it count.
-  var START = "2026-12-07T19:54:00Z"; // Dec 7, 2026, 11:54 AM Pacific
 
   // Custom art: put images at docs/pets/<pet id>/<stage 0-5>.png (0 = Egg ... 5 = LEGEND).
   // Any image that's missing falls back to the built-in drawing.
@@ -196,8 +224,9 @@
 
   var DUO = { "#QUJL8CLUC": "YAWOOZEE", "#2QL9URJRV": "cozzlo" };
 
-  // One pet for the duo (every win) and one per ranked mode (wins in that mode).
-  var PETS = [
+  // One hero for the duo (every win) and one per ranked mode (wins in that mode).
+  // Season 1 roster. Its models live in docs/pets/<id>/.
+  var S1_HEROES = [
     { id: "duo",       name: "King", legend: "UNDISPUTED",   mode: null,        modeLabel: "Every ranked win", species: "dragon", c1: "#fbbf24", c2: "#f59e0b", c3: "#fff3c4", steps: DUO_STEPS, gear: "crown" },
     { id: "gemGrab",   name: "Prizm", legend: "CRYSTAL WARLORD",     mode: "gemGrab",   modeLabel: "Gem Grab",  species: "fox",    c1: "#a78bfa", c2: "#7c3aed", c3: "#ede9fe", steps: MODE_STEPS, gear: "gem" },
     { id: "brawlBall", name: "Striker", legend: "GOLDEN BOOT",   mode: "brawlBall", modeLabel: "Brawl Ball", species: "pup",   c1: "#fb923c", c2: "#ea580c", c3: "#ffedd5", steps: MODE_STEPS, gear: "ball" },
@@ -206,8 +235,25 @@
     { id: "hotZone",   name: "Zoner", legend: "IN THE ZONE",     mode: "hotZone",   modeLabel: "Hot Zone",  species: "dino",   c1: "#f87171", c2: "#dc2626", c3: "#fee2e2", steps: MODE_STEPS, gear: "flame" },
     { id: "heist",     name: "Stash", legend: "BIG BANK",     mode: "heist",     modeLabel: "Heist",     species: "bear",   c1: "#4ade80", c2: "#16a34a", c3: "#dcfce7", steps: MODE_STEPS, gear: "bag" }
   ];
+  S1_HEROES.forEach(function (h) { h.dir = "pets/" + h.id; });
 
-  var state = { pets: null, log: [], source: "", games: 0, wins: 0 };
+  // ---- Seasons ----
+  // Each season runs one month. Only games inside [start, end) feed that season's heroes.
+  // When a season ends, its heroes move to the Locker with every stage you reached, and the next
+  // season's heroes start from eggs. To add Season 2: copy S1_HEROES, change names/legends/colors,
+  // set dir to "pets/s2/<id>", put its models in docs/pets/s2/<id>/<0-5>.glb, and add it below.
+  var SEASONS = [
+    { n: 1, start: "2026-12-07T19:54:00Z", end: "2027-01-07T19:54:00Z", heroes: S1_HEROES }
+    // { n: 2, start: "2027-01-07T19:54:00Z", end: "2027-02-07T19:54:00Z", heroes: S2_HEROES },
+  ];
+  var NOW_ISO = new Date().toISOString();
+  var STARTED = SEASONS.filter(function (x) { return x.start <= NOW_ISO; });
+  if (!STARTED.length) STARTED = [SEASONS[0]];
+  var SEASON = STARTED[STARTED.length - 1];          // current (or most recent) season
+  var PETS = SEASON.heroes;                           // heroes on the main page
+  var NEXT = SEASONS.filter(function (x) { return x.n === SEASON.n + 1; })[0];
+
+  var state = { pets: null, log: [], source: "", games: 0, wins: 0, seasons: [], view: "heroes" };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -215,17 +261,25 @@
   function when(t) { var d = new Date(t); return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); }
   function modeName(m) { var p = PETS.filter(function (x) { return x.mode === m; })[0]; return p ? p.modeLabel : title(String(m).replace(/([A-Z])/g, " $1")); }
 
+  function shortDate(t) { return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
+  function seasonInfo(se) {
+    var now = Date.now(), end = Date.parse(se.end), start = Date.parse(se.start);
+    if (now < end) { var d = Math.ceil((end - now) / 864e5); return { live: true, label: d + (d === 1 ? " day" : " days") + " left" }; }
+    return { live: false, label: "Ended " + shortDate(se.end) };
+  }
+
   function stageOf(steps, xp) { var s = 0; for (var i = 0; i < steps.length; i++) if (xp >= steps[i]) s = i; return s; }
 
   // ---------- growth model ----------
-  function build(data) {
-    var games = (data.games || []).filter(function (g) { return g.time >= START; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
-    var pets = {}; PETS.forEach(function (p) { pets[p.id] = { def: p, xp: 0, wins: 0, fed: { YAWOOZEE: 0, cozzlo: 0 }, history: [] }; });
+  function build(data, season) {
+    var HEROES = season.heroes;
+    var games = (data.games || []).filter(function (g) { return g.time >= season.start && g.time < season.end; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+    var pets = {}; HEROES.forEach(function (p) { pets[p.id] = { def: p, xp: 0, wins: 0, fed: { YAWOOZEE: 0, cozzlo: 0 }, history: [], unlocked: { 0: season.start } }; });
     var log = [], wins = 0;
 
     // How much XP each mode has produced across all tracked games (not just since the reset).
     // Modes that come up less or are harder to win produce less, so their hero gets a boost.
-    var modeIds = PETS.filter(function (p) { return p.mode; }).map(function (p) { return p.mode; });
+    var modeIds = HEROES.filter(function (p) { return p.mode; }).map(function (p) { return p.mode; });
     var counts = {}; modeIds.forEach(function (m) { counts[m] = 0; });
     (data.games || []).forEach(function (g) {
       if (!(g.mode in counts)) return;
@@ -263,7 +317,7 @@
         grades.forEach(function (gr) { pt.fed[gr.who] += gr.xp * mult; });
         var after = stageOf(pt.def.steps, pt.xp);
         pt.history.push({ t: g.time, won: won, map: g.map, mode: g.mode, gain: g2, grades: grades, evo: after > before ? after : null });
-        if (after > before) evolved.push({ pet: pt.def, stage: after });
+        if (after > before) { evolved.push({ pet: pt.def, stage: after }); for (var st = before + 1; st <= after; st++) pt.unlocked[st] = g.time; }
       });
       log.push({ t: g.time, won: won, map: g.mode ? g.map : "", mode: g.mode, gain: gain, gains: gains, grades: grades, pets: targets.map(function (x) { return x.def; }), evolved: evolved });
     });
@@ -359,24 +413,25 @@
     return o + "</g>";
   }
 
-  function artSrc(d, s) { return "pets/" + d.id + "/" + s + "." + ART_EXT; }
-  function modelSrc(d, s) { return "pets/" + d.id + "/" + s + ".glb"; }
+  function artSrc(d, s) { return d.dir + "/" + s + "." + ART_EXT; }
+  function modelSrc(d, s) { return d.dir + "/" + s + ".glb"; }
   function petArt(d, s, prog, opts) {
     opts = opts || {};
-    if (MODELS[d.id + "/" + s]) {
+    if (MODELS[d.dir + "/" + s]) {
       var ctl = opts.controls ? ' camera-controls disable-zoom onclick="event.stopPropagation()"' : "";
       return '<model-viewer class="stage-pet' + (s === 5 ? " legend" : "") + '" src="' + modelSrc(d, s) + '" alt="' + esc(d.name + " — " + stageName(d, s)) + '" auto-rotate rotation-per-second="25deg" autoplay interaction-prompt="none" shadow-intensity="1" exposure="1.1" camera-orbit="0deg 78deg ' + CAM_DIST + '" min-camera-orbit="auto auto ' + CAM_DIST + '" max-camera-orbit="auto auto ' + CAM_DIST + '" field-of-view="30deg"' + ctl + '></model-viewer>';
     }
-    if (ART[d.id + "/" + s]) return '<img class="stage-pet art' + (s === 5 ? " legend" : "") + '" src="' + artSrc(d, s) + '" alt="' + esc(d.name + " — " + stageName(d, s)) + '">';
+    if (ART[d.dir + "/" + s]) return '<img class="stage-pet art' + (s === 5 ? " legend" : "") + '" src="' + artSrc(d, s) + '" alt="' + esc(d.name + " — " + stageName(d, s)) + '">';
     return petSVG(d, s, prog, opts);
   }
   function probeArt() {
     var jobs = [];
-    PETS.forEach(function (d) { STAGES.forEach(function (_, s) {
-      jobs.push(new Promise(function (ok) { var im = new Image(); im.onload = function () { ART[d.id + "/" + s] = 1; ok(); }; im.onerror = function () { ok(); }; im.src = artSrc(d, s); }));
+    var ALL = [].concat.apply([], STARTED.map(function (x) { return x.heroes; }));
+    ALL.forEach(function (d) { STAGES.forEach(function (_, s) {
+      jobs.push(new Promise(function (ok) { var im = new Image(); im.onload = function () { ART[d.dir + "/" + s] = 1; ok(); }; im.onerror = function () { ok(); }; im.src = artSrc(d, s); }));
     }); });
-    PETS.forEach(function (d) { STAGES.forEach(function (_, s) {
-      jobs.push(fetch(modelSrc(d, s), { method: "HEAD" }).then(function (r) { if (r.ok) MODELS[d.id + "/" + s] = 1; }).catch(function () {}));
+    ALL.forEach(function (d) { STAGES.forEach(function (_, s) {
+      jobs.push(fetch(modelSrc(d, s), { method: "HEAD" }).then(function (r) { if (r.ok) MODELS[d.dir + "/" + s] = 1; }).catch(function () {}));
     }); });
     return Promise.all(jobs);
   }
@@ -445,12 +500,14 @@
   function render() {
     var P = state.pets, duo = P.duo;
     var maxed = PETS.filter(function (p) { return P[p.id].max; }).length;
-    var h = '<section class="hero" data-pet="duo">' + petArt(duo.def, duo.stage, duo.prog, { wide: true }) +
-      '<div><div class="kicker">Duo pet · grows on every ranked win</div><h1>' + esc(duo.def.name) + "</h1>" + stageTag(duo) + bar(duo) +
-      '<div class="stats"><div><div class="k">Wins fed</div><div class="v">' + duo.wins + '</div></div><div><div class="k">Games since reset</div><div class="v">' + state.games + '</div></div><div><div class="k">Pets maxed</div><div class="v">' + maxed + " / " + PETS.length + "</div></div></div>" +
+    var si = seasonInfo(SEASON), h = "";
+    if (!si.live) h += '<div class="season-banner">🏁 Season ' + SEASON.n + " is over. These heroes are saved in your <a href=\"#locker\" style=\"color:var(--gold)\">Locker</a>. " + (NEXT ? "" : "Season " + (SEASON.n + 1) + " heroes are coming soon.") + "</div>";
+    h += '<section class="hero" data-pet="duo">' + petArt(duo.def, duo.stage, duo.prog, { wide: true }) +
+      '<div><div class="kicker">Duo hero · grows on every ranked win</div><h1>' + esc(duo.def.name) + "</h1>" + stageTag(duo) + bar(duo) +
+      '<div class="stats"><div><div class="k">Wins fed</div><div class="v">' + duo.wins + '</div></div><div><div class="k">Games this season</div><div class="v">' + state.games + '</div></div><div><div class="k">Heroes maxed</div><div class="v">' + maxed + " / " + PETS.length + "</div></div></div>" +
       '<div class="feeders">' + feederLine(duo) + "</div></div></section>";
 
-    h += "<h2>Mode pets · each one only eats wins from its mode</h2><div class=\"grid\">";
+    h += "<h2>Mode heroes · each one only grows from its own mode</h2><div class=\"grid\">";
     PETS.slice(1).forEach(function (p) {
       var pt = P[p.id];
       h += '<div class="pcard' + (pt.max ? " maxed" : "") + '" data-pet="' + p.id + '">' + petArt(p, pt.stage, pt.prog, { wide: true }) +
@@ -460,7 +517,7 @@
 
     h += "<h2>Recent feedings</h2><div class=\"feed\">";
     var recent = state.log.slice(0, 15);
-    if (!recent.length) h += '<div class="row"><span style="grid-column:1/-1">Nothing fed since the reset yet. Win a game or get an A or S to feed them!</span></div>';
+    if (!recent.length) h += '<div class="row"><span style="grid-column:1/-1">Nothing fed this season yet. Win a game or get an A or S to feed them!</span></div>';
     recent.forEach(function (e) {
       var who = e.grades.map(function (g) { return esc(g.who) + ' <span class="g g-' + esc(g.letter) + '">' + esc(g.letter) + "</span>"; }).join(" · ");
       var evo = e.evolved.map(function (v) { return '<span class="evo">✨ ' + esc(v.pet.name) + " → " + esc(stageName(v.pet, v.stage)) + "</span>"; }).join(" ");
@@ -476,10 +533,54 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-pet]"), function (el) { el.onclick = function () { openPet(el.getAttribute("data-pet")); }; });
   }
 
+  function show() {
+    state.view = /locker/.test(location.hash) ? "locker" : "heroes";
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs a"), function (a) { a.classList.toggle("on", a.getAttribute("data-view") === state.view); });
+    if (state.view === "locker") renderLocker(); else render();
+  }
+  window.addEventListener("hashchange", function () { if (state.seasons.length && !/hatch=/.test(location.hash)) show(); });
+
+  // ---------- locker: every hero from every season, with the stages (styles) you unlocked ----------
+  function renderLocker() {
+    var totalU = 0, totalA = 0, h = "";
+    state.seasons.slice().reverse().forEach(function (entry) {
+      var se = entry.season, r = entry.r, si = seasonInfo(se), unlocked = 0, all = se.heroes.length * STAGES.length, cards = "";
+      se.heroes.forEach(function (d) {
+        var pt = r.pets[d.id]; unlocked += pt.stage + 1;
+        var chips = STAGES.map(function (_, i) {
+          var got = i <= pt.stage;
+          return '<button class="style-chip' + (got ? "" : " locked") + (i === 5 ? " final" : "") + '"' + (got ? ' data-style="' + se.n + ":" + d.id + ":" + i + '"' : " disabled") + ">" + (got || i < 5 ? "" : "🔒 ") + esc(stageName(d, i)) + "</button>";
+        }).join("");
+        cards += '<div class="lcard' + (pt.max ? " maxed" : "") + '">' + petArt(d, pt.stage, pt.prog, { wide: true }) +
+          '<div class="nm"><b>' + esc(d.name) + "</b>" + stageTag(pt) + '</div><div class="sub">' + esc(d.modeLabel) + " · " + (pt.stage + 1) + " / 6 styles</div>" +
+          '<div class="styles">' + chips + "</div></div>";
+      });
+      totalU += unlocked; totalA += all;
+      h += '<section class="locker-season"><div class="locker-head"><h3>Season ' + se.n + "</h3><span class=\"meta\">" + shortDate(se.start) + " – " + shortDate(se.end) + " · " + (si.live ? "In progress · " + si.label : "Complete") +
+        '</span><span class="count">' + unlocked + " / " + all + " styles</span></div><div class=\"lgrid\">" + cards + "</div></section>";
+    });
+    $("main").innerHTML = '<div class="kicker" style="margin-bottom:4px">Your collection</div><h1 style="margin:0 0 4px">Locker</h1>' +
+      '<div class="feeders" style="margin:0 0 22px">Every hero you\'ve raised, every season, with each stage you reached saved as a style. ' + totalU + " / " + totalA + " styles unlocked.</div>" + h;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-style]"), function (el) {
+      el.onclick = function () { var a = el.getAttribute("data-style").split(":"); openStyle(+a[0], a[1], +a[2]); };
+    });
+  }
+
+  function openStyle(n, id, i) {
+    var entry = state.seasons.filter(function (x) { return x.season.n === n; })[0]; if (!entry) return;
+    var pt = entry.r.pets[id], d = pt.def, t = pt.unlocked[i];
+    var h = '<button class="x" id="x" aria-label="Close">×</button><div class="kicker">Season ' + n + " · " + esc(d.modeLabel) + "</div>" +
+      '<h1 style="margin:4px 0 2px">' + esc(d.name) + ' <span class="stage-tag' + (i === 5 ? " max" : "") + '">' + esc(stageName(d, i)) + "</span></h1>" +
+      '<div class="feeders" style="margin:0">' + (i === 0 ? "Starting style" : "Unlocked " + esc(when(t))) + "</div>" +
+      '<div class="big3d">' + petArt(d, i, 0, { controls: true }) + '<div class="barlbl" style="justify-content:center">Drag to spin</div></div>';
+    $("modal").innerHTML = h; $("modalBg").classList.add("on");
+    $("x").onclick = closeModal;
+  }
+
   function openPet(id) {
     var pt = state.pets[id], d = pt.def;
     var h = '<button class="x" id="x" aria-label="Close">×</button><div class="kicker">' + esc(d.modeLabel) + "</div><h1 style=\"margin:4px 0 8px\">" + esc(d.name) + " " + stageTag(pt) + "</h1>" + bar(pt);
-    if (MODELS[d.id + "/" + pt.stage]) h += '<div class="big3d">' + petArt(d, pt.stage, pt.prog, { controls: true }) + '<div class="barlbl" style="justify-content:center">Drag to spin</div></div>';
+    if (MODELS[d.dir + "/" + pt.stage]) h += '<div class="big3d">' + petArt(d, pt.stage, pt.prog, { controls: true }) + '<div class="barlbl" style="justify-content:center">Drag to spin</div></div>';
     h += '<div class="evo-track">';
     STAGES.forEach(function (nm, i) {
       var locked = i > pt.stage;
@@ -555,7 +656,7 @@
 
   // Celebrate any pet that grew since this browser last looked.
   function celebrate() {
-    var KEY = "brawlgrow-seen", seen = null, now = {};
+    var KEY = SEASON.n === 1 ? "brawlgrow-seen" : "brawlgrow-seen-s" + SEASON.n, seen = null, now = {};
     PETS.forEach(function (p) { now[p.id] = state.pets[p.id].stage; });
     try { seen = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
     try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) {}
@@ -575,12 +676,15 @@
     return getJSON(LIVE_URL).then(function (d) { return { d: d, src: "live" }; }).catch(function () {
       return getJSON(SNAPSHOT_URL).then(function (d) { return { d: d, src: "snapshot" }; });
     }).then(function (res) {
-      var b = build(res.d);
+      state.seasons = STARTED.map(function (se) { return { season: se, r: build(res.d, se) }; });
+      var b = state.seasons[state.seasons.length - 1].r;
       state.pets = b.pets; state.log = b.log; state.games = b.games; state.wins = b.wins; state.boost = b.boost; state.source = res.src;
       var last = state.log.length ? state.log[0].t : "";
       $("dot").className = "dot" + (res.src === "live" ? "" : " off");
       $("status").textContent = (res.src === "live" ? "Live" : "Offline copy") + (last ? " · last feeding " + when(last) : "");
-      if (first || !$("modalBg").classList.contains("on")) render();
+      var si = seasonInfo(SEASON);
+      $("seasonPill").textContent = "Season " + SEASON.n + " · " + si.label;
+      if (first || !$("modalBg").classList.contains("on")) show();
       celebrate();
       if (first) previewFromHash();
     }).catch(function () {
@@ -588,6 +692,9 @@
       $("status").textContent = "Connection lost"; $("dot").className = "dot off";
     });
   }
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs a"), function (a) {
+    a.onclick = function (e) { e.preventDefault(); if (a.getAttribute("data-view") === "locker") location.hash = "locker"; else history.pushState("", "", location.pathname); show(); window.scrollTo(0, 0); };
+  });
   probeArt().then(function () { load(true); });
   setInterval(function () { load(false); }, REFRESH_MS);
 })();
