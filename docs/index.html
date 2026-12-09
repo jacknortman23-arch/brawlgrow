@@ -141,7 +141,8 @@
   // Each pet's final stage has its own title (set with legend: on the pet).
   function stageName(d, s) { return s === 5 && d.legend ? d.legend : STAGES[s]; }
   var MODE_STEPS = [0, 75, 200, 400, 650, 900];   // XP to reach each stage (mode pets)
-  var DUO_STEPS  = [0, 300, 900, 1800, 3000, 5000]; // XP to reach each stage (duo pet)
+  var DUO_STEPS  = [0, 300, 900, 1800, 3000, 5000];
+  var HEIST_STEPS = [0, 20, 55, 110, 180, 250]; // Heist comes up rarely, so Stash needs less XP // XP to reach each stage (duo pet)
 
   var DUO = { "#QUJL8CLUC": "YAWOOZEE", "#2QL9URJRV": "cozzlo" };
 
@@ -153,7 +154,7 @@
     { id: "bounty",    name: "Marshal", legend: "MOST WANTED",    mode: "bounty",    modeLabel: "Bounty",    species: "cat",    c1: "#38bdf8", c2: "#0284c7", c3: "#e0f2fe", steps: MODE_STEPS, gear: "star" },
     { id: "knockout",  name: "Scope", legend: "NO SCOPE",      mode: "knockout",  modeLabel: "Knockout",  species: "bunny",  c1: "#f472b6", c2: "#db2777", c3: "#fce7f3", steps: MODE_STEPS, gear: "glove" },
     { id: "hotZone",   name: "Zoner", legend: "IN THE ZONE",     mode: "hotZone",   modeLabel: "Hot Zone",  species: "dino",   c1: "#f87171", c2: "#dc2626", c3: "#fee2e2", steps: MODE_STEPS, gear: "flame" },
-    { id: "heist",     name: "Stash", legend: "BIG BANK",     mode: "heist",     modeLabel: "Heist",     species: "bear",   c1: "#4ade80", c2: "#16a34a", c3: "#dcfce7", steps: MODE_STEPS, gear: "bag" }
+    { id: "heist",     name: "Stash", legend: "BIG BANK",     mode: "heist",     modeLabel: "Heist",     species: "bear",   c1: "#4ade80", c2: "#16a34a", c3: "#dcfce7", steps: HEIST_STEPS, gear: "bag" }
   ];
 
   var state = { pets: null, log: [], source: "", games: 0, wins: 0 };
