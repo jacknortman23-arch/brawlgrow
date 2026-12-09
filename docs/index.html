@@ -133,6 +133,9 @@
   var ART = {};
   // 3D models (e.g. from Meshy): docs/pets/<pet id>/<stage 0-5>.glb. A model beats an image, an image beats the drawing.
   var MODELS = {};
+  // Same camera distance for every model, so models of the same height show at the same size
+  // (instead of each one zooming to fit its own width).
+  var CAM_DIST = "4.8m";
 
   // ---- Growth rules (see README) ----
   var WIN_XP = 10;                     // every win
@@ -317,7 +320,7 @@
     opts = opts || {};
     if (MODELS[d.id + "/" + s]) {
       var ctl = opts.controls ? ' camera-controls disable-zoom onclick="event.stopPropagation()"' : "";
-      return '<model-viewer class="stage-pet' + (s === 5 ? " legend" : "") + '" src="' + modelSrc(d, s) + '" alt="' + esc(d.name + " — " + stageName(d, s)) + '" auto-rotate rotation-per-second="25deg" autoplay interaction-prompt="none" shadow-intensity="1" exposure="1.1"' + ctl + '></model-viewer>';
+      return '<model-viewer class="stage-pet' + (s === 5 ? " legend" : "") + '" src="' + modelSrc(d, s) + '" alt="' + esc(d.name + " — " + stageName(d, s)) + '" auto-rotate rotation-per-second="25deg" autoplay interaction-prompt="none" shadow-intensity="1" exposure="1.1" camera-orbit="0deg 78deg ' + CAM_DIST + '" min-camera-orbit="auto auto ' + CAM_DIST + '" max-camera-orbit="auto auto ' + CAM_DIST + '" field-of-view="30deg"' + ctl + '></model-viewer>';
     }
     if (ART[d.id + "/" + s]) return '<img class="stage-pet art' + (s === 5 ? " legend" : "") + '" src="' + artSrc(d, s) + '" alt="' + esc(d.name + " — " + stageName(d, s)) + '">';
     return petSVG(d, s, prog, opts);
