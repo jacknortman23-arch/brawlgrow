@@ -98,6 +98,50 @@
   .flap.r { animation-name: flapR; } @keyframes flapR { 0%,100% { transform: rotate(0); } 50% { transform: rotate(12deg); } }
   @media (prefers-reduced-motion: reduce) { .bob, .wobble, .blink, .spark, .aura, .flap { animation: none; } }
 
+
+  /* ---- hatch / evolve animation ---- */
+  .hatch { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(circle at 50% 45%, #2a1d3f 0%, #07040c 70%); cursor: pointer; overflow: hidden; }
+  .hatch.on { display: flex; }
+  .hatch .stagebox { position: relative; width: min(440px, 86vw); height: min(440px, 60vh); }
+  .hatch .stagebox > * { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+  .hatch .stagebox model-viewer, .hatch .stagebox svg, .hatch .stagebox img { width: 100% !important; height: 100% !important; aspect-ratio: auto; }
+  .hatch model-viewer { --progress-bar-height: 0px; }
+  .hatch .old.shake { animation: hshake 2.6s ease-in forwards; transform-origin: 50% 85%; }
+  @keyframes hshake {
+    0% { transform: rotate(0) scale(1); filter: brightness(1); }
+    10%,20%,30% { transform: rotate(-4deg); } 15%,25% { transform: rotate(4deg); }
+    40% { transform: rotate(0); }
+    45%,55%,65%,75%,85% { transform: rotate(-9deg) scale(1.03); } 50%,60%,70%,80%,90% { transform: rotate(9deg) scale(1.06); }
+    100% { transform: rotate(0) scale(1.15); filter: brightness(3); }
+  }
+  .hatch .old.waiting { animation: hwait .25s linear infinite; transform-origin: 50% 85%; filter: brightness(2.4); }
+  @keyframes hwait { 0%,100% { transform: rotate(-8deg) scale(1.12); } 50% { transform: rotate(8deg) scale(1.15); } }
+  .hatch .old.gone { opacity: 0; transform: scale(1.6); transition: opacity .25s, transform .25s; }
+  .hatch .new { opacity: 0; transform: scale(.2); }
+  .hatch .new.pop { animation: hpop .9s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+  @keyframes hpop { 0% { opacity: 0; transform: scale(.2) translateY(30px); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+  .hatch .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .hatch .flash.go { animation: hflash .9s ease-out; }
+  @keyframes hflash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+  .hatch .rays { position: absolute; left: 50%; top: 45%; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; opacity: 0; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, var(--hc, #fbbf24) 0deg 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 0%, transparent 60%); mask: radial-gradient(circle, #000 0%, transparent 60%); }
+  .hatch .rays.go { animation: hrays 6s linear forwards; }
+  @keyframes hrays { 0% { opacity: 0; transform: rotate(0) scale(.3); } 8% { opacity: .35; transform: rotate(10deg) scale(1); } 100% { opacity: .12; transform: rotate(120deg) scale(1); } }
+  .hatch .bits { position: absolute; left: 50%; top: 45%; width: 0; height: 0; pointer-events: none; }
+  .hatch .bits i { position: absolute; width: 12px; height: 12px; border-radius: 3px; opacity: 0; }
+  .hatch .bits.go i { animation: hbit 1.4s cubic-bezier(.1, .7, .3, 1) forwards; }
+  @keyframes hbit { 0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.4); } }
+  .hatch .txt { text-align: center; margin-top: 8px; opacity: 0; transform: translateY(14px); transition: opacity .5s .3s, transform .5s .3s; position: relative; }
+  .hatch .txt.on { opacity: 1; transform: none; }
+  .hatch .txt .k { font-size: 13px; letter-spacing: 3px; color: var(--dim); font-weight: 800; text-transform: uppercase; }
+  .hatch .txt .big { font-size: clamp(30px, 7vw, 56px); font-weight: 900; line-height: 1.05; margin: 4px 0; }
+  .hatch .txt .big.final { background: linear-gradient(90deg, #fbbf24, #f472b6, #a78bfa, #fbbf24); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hshine 3s linear infinite; }
+  @keyframes hshine { to { background-position: 300% 0; } }
+  .hatch .txt .tap { font-size: 12px; color: var(--faint); margin-top: 10px; }
+  .hatch .pre { position: absolute; bottom: 12%; font-size: 13px; letter-spacing: 3px; color: var(--dim); font-weight: 800; animation: hblink 1s ease-in-out infinite; }
+  @keyframes hblink { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .hatch .old.shake, .hatch .rays.go, .hatch .bits.go i { animation-duration: .01s; } }
+
   @media (max-width: 720px) {
     .hero { grid-template-columns: 1fr; }
     .hero .stage-pet { max-width: 280px; margin: 0 auto; }
@@ -114,6 +158,7 @@
 <main id="main"><div class="loading">Waking the pets…</div></main>
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
+<div class="hatch" id="hatch"><div class="rays"></div><div class="bits"></div><div class="stagebox"></div><div class="flash"></div><div class="txt"></div></div>
 
 <script>
 (function () {
@@ -457,6 +502,57 @@
   $("modalBg").onclick = function (e) { if (e.target === this) closeModal(); };
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 
+
+  // ---------- hatch / evolve cutscene ----------
+  var hatchQueue = [], hatchBusy = false;
+  function playHatch(d, from, to) { hatchQueue.push({ d: d, from: from, to: to }); if (!hatchBusy) nextHatch(); }
+  function nextHatch() {
+    var job = hatchQueue.shift(), H = $("hatch");
+    if (!job) { hatchBusy = false; H.classList.remove("on"); return; }
+    hatchBusy = true;
+    var d = job.d, box = H.querySelector(".stagebox"), txt = H.querySelector(".txt"), rays = H.querySelector(".rays"), bits = H.querySelector(".bits"), flash = H.querySelector(".flash");
+    var isFinal = job.to === 5, hatched = job.from === 0;
+    H.style.setProperty("--hc", isFinal ? "#fbbf24" : d.c1);
+    [rays, bits, flash].forEach(function (el) { el.classList.remove("go"); });
+    txt.classList.remove("on"); txt.innerHTML = "";
+    box.innerHTML = '<div class="old">' + petArt(d, job.from, 1) + '</div><div class="new">' + petArt(d, job.to, 0) + '</div><div class="pre">' + (hatched ? "SOMETHING IS HATCHING…" : esc(d.name).toUpperCase() + " IS EVOLVING…") + "</div>";
+    var oldEl = box.querySelector(".old"), newEl = box.querySelector(".new"), pre = box.querySelector(".pre");
+    var cols = [d.c1, d.c2, d.c3, "#fde047", "#ffffff"], b = "";
+    for (var i = 0; i < 46; i++) {
+      var a = Math.random() * Math.PI * 2, r = 160 + Math.random() * 340;
+      b += '<i style="background:' + cols[i % cols.length] + ";--x:" + Math.round(Math.cos(a) * r) + "px;--y:" + Math.round(Math.sin(a) * r) + "px;--r:" + Math.round(Math.random() * 720 - 360) + "deg;animation-delay:" + (Math.random() * .12).toFixed(2) + 's"></i>';
+    }
+    bits.innerHTML = b;
+    H.classList.add("on");
+    var revealed = false, timer;
+    function reveal() {
+      if (revealed) return; revealed = true; clearTimeout(timer);
+      pre.remove(); oldEl.classList.remove("shake", "waiting"); oldEl.classList.add("gone");
+      flash.classList.add("go"); rays.classList.add("go"); bits.classList.add("go");
+      newEl.classList.add("pop");
+      txt.innerHTML = '<div class="k">' + (hatched ? "It hatched!" : isFinal ? "Final form unlocked" : "Evolved") + '</div><div class="big' + (isFinal ? " final" : "") + '">' +
+        (isFinal ? esc(stageName(d, 5)) : esc(d.name) + " · " + STAGES[job.to]) + '</div><div class="k" style="letter-spacing:1px;text-transform:none">' +
+        esc(isFinal ? d.name + " is maxed out. Legend status." : d.modeLabel + " · next: " + stageName(d, job.to + 1)) + '</div><div class="tap">Tap to continue</div>';
+      txt.classList.add("on");
+    }
+    // Reveal once the shake has played AND the new model has loaded (big models can take a few seconds).
+    var shook = false, ready = true, mv = newEl.querySelector("model-viewer");
+    if (mv) { ready = false; mv.addEventListener("load", function () { ready = true; if (shook) reveal(); }, { once: true });
+      setTimeout(function () { ready = true; if (shook) reveal(); }, 12000); }
+    void oldEl.offsetWidth; oldEl.classList.add("shake");
+    timer = setTimeout(function () { shook = true; if (ready) reveal(); else oldEl.classList.add("waiting"); }, 2600);
+    // First tap during the shake skips ahead; a tap after the reveal closes it (or plays the next one).
+    H.onclick = function () { if (!revealed) { if (ready) reveal(); } else nextHatch(); };
+  }
+
+  // Preview any cutscene: add #hatch=<pet id> (Egg → Baby) or #hatch=<pet id>:<stage 1-5> to the URL.
+  function previewFromHash() {
+    var m = /hatch=([A-Za-z]+)(?::([1-5]))?/.exec(location.hash || ""); if (!m) return;
+    var d = PETS.filter(function (p) { return p.id === m[1]; })[0]; if (!d) return;
+    var to = m[2] ? +m[2] : 1; playHatch(d, to - 1, to);
+  }
+  window.addEventListener("hashchange", previewFromHash);
+
   // Celebrate any pet that grew since this browser last looked.
   function celebrate() {
     var KEY = "brawlgrow-seen", seen = null, now = {};
@@ -466,6 +562,8 @@
     if (!seen) return;
     var grew = PETS.filter(function (p) { return seen[p.id] != null && now[p.id] > seen[p.id]; });
     if (!grew.length) return;
+    // Play the full cutscene for each step each hero grew (an egg that jumped two stages plays both).
+    grew.forEach(function (p) { for (var st = seen[p.id] + 1; st <= now[p.id]; st++) playHatch(p, st - 1, st); });
     var t = $("toast");
     t.textContent = "✨ " + grew.map(function (p) { return p.name + " grew into " + (now[p.id] === 5 ? stageName(p, 5) : "a " + STAGES[now[p.id]]); }).join(" · ") + "!";
     t.classList.add("on"); setTimeout(function () { t.classList.remove("on"); }, 5000);
@@ -484,6 +582,7 @@
       $("status").textContent = (res.src === "live" ? "Live" : "Offline copy") + (last ? " · last feeding " + when(last) : "");
       if (first || !$("modalBg").classList.contains("on")) render();
       celebrate();
+      if (first) previewFromHash();
     }).catch(function () {
       if (first) $("main").innerHTML = '<div class="loading">Couldn\'t reach the ranked data. Try refreshing.</div>';
       $("status").textContent = "Connection lost"; $("dot").className = "dot off";
