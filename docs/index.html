@@ -127,6 +127,26 @@
   .style-chip.locked:hover { border-color: var(--line); }
   .style-chip.final:not(.locked) { background: linear-gradient(90deg, #f59e0b, #f472b6); color: #1a1020; border: none; }
 
+
+  .stories { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .scard { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; cursor: pointer; }
+  .scard:hover { border-color: #4a3d5e; }
+  .scard .who { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .scard .who b { font-size: 16px; }
+  .scard .chn { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--gold); }
+  .scard .ct { font-weight: 800; margin: 6px 0 4px; }
+  .scard p, .story p { margin: 0; color: #d6cfe2; font-size: 13.5px; line-height: 1.55; }
+  .scard .more { margin-top: 8px; font-size: 12px; color: var(--xp); font-weight: 800; }
+  .story { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .story h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
+  .story .intro { font-style: italic; color: var(--dim); margin-bottom: 12px; }
+  .story .chap { padding: 10px 0; border-top: 1px dashed var(--line); }
+  .story .chap .ch { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--gold); }
+  .story .chap .tt { font-weight: 800; margin: 2px 0 4px; }
+  .story .chap.locked { color: var(--faint); font-size: 13px; }
+  .story .chap.end .tt { background: linear-gradient(90deg, #fbbf24, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hatch .txt .chapline { font-size: 13px; color: var(--gold); font-weight: 800; margin-top: 6px; }
+
   /* ---- hatch / evolve animation ---- */
   .hatch { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; flex-direction: column; background: radial-gradient(circle at 50% 45%, #2a1d3f 0%, #07040c 70%); cursor: pointer; overflow: hidden; }
   .hatch.on { display: flex; }
@@ -190,6 +210,7 @@
 <div class="toast" id="toast"></div>
 <div class="hatch" id="hatch"><div class="rays"></div><div class="bits"></div><div class="stagebox"></div><div class="flash"></div><div class="txt"></div></div>
 
+<script src="stories.js"></script>
 <script>
 (function () {
   "use strict";
@@ -235,7 +256,7 @@
     { id: "hotZone",   name: "Zoner", legend: "IN THE ZONE",     mode: "hotZone",   modeLabel: "Hot Zone",  species: "dino",   c1: "#f87171", c2: "#dc2626", c3: "#fee2e2", steps: MODE_STEPS, gear: "flame" },
     { id: "heist",     name: "Stash", legend: "BIG BANK",     mode: "heist",     modeLabel: "Heist",     species: "bear",   c1: "#4ade80", c2: "#16a34a", c3: "#dcfce7", steps: MODE_STEPS, gear: "bag" }
   ];
-  S1_HEROES.forEach(function (h) { h.dir = "pets/" + h.id; });
+  S1_HEROES.forEach(function (h) { h.dir = "pets/" + h.id; h.story = (window.HERO_STORIES || {})[h.id]; });
 
   // ---- Seasons ----
   // Each season runs one month. Only games inside [start, end) feed that season's heroes.
@@ -529,8 +550,17 @@
     h += '<h2>How they grow</h2><div class="rules">Every ranked <b>win</b> gives <b>' + WIN_XP + ' XP</b>. In <b>any</b> game, win or lose, each of you with an <b>S</b> grade adds <b>+' + GRADE_BONUS.S + '</b> and each <b>A</b> adds <b>+' + GRADE_BONUS.A + '</b>. Modes that earn less XP overall (rarer or harder to win) give their hero a <b>boost</b> (up to ' + BOOST_MAX + '×), worked out from your whole ranked history; King always gets the normal amount. ' +
       "King eats every win; each mode pet only eats wins from its own mode. Stages: " + STAGES.join(" → ") + ". Mode pets max at <b>" + MODE_STEPS[5] + " XP</b>, King at <b>" + DUO_STEPS[5] + " XP</b>.</div>";
 
+    h += "<h2>Stories · a new chapter unlocks every time a hero grows</h2><div class=\"stories\">";
+    PETS.forEach(function (p) {
+      var pt = P[p.id], st = p.story; if (!st) return;
+      var c = st.ch[pt.stage];
+      h += '<div class="scard" data-pet="' + p.id + '" data-story="1"><div class="who"><b>' + esc(p.name) + '</b><span class="chn">' + chapterLabel(pt.stage) + " of 6</span></div>" +
+        '<div class="ct">' + esc(c.t) + "</div><p>" + esc(c.x) + '</p><div class="more">Read ' + esc(p.name) + "'s full story →</div></div>";
+    });
+    h += "</div>";
+
     $("main").innerHTML = h;
-    Array.prototype.forEach.call(document.querySelectorAll("[data-pet]"), function (el) { el.onclick = function () { openPet(el.getAttribute("data-pet")); }; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pet]"), function (el) { el.onclick = function () { openPet(el.getAttribute("data-pet"), el.hasAttribute("data-story")); }; });
   }
 
   function show() {
@@ -573,11 +603,12 @@
       '<h1 style="margin:4px 0 2px">' + esc(d.name) + ' <span class="stage-tag' + (i === 5 ? " max" : "") + '">' + esc(stageName(d, i)) + "</span></h1>" +
       '<div class="feeders" style="margin:0">' + (i === 0 ? "Starting style" : "Unlocked " + esc(when(t))) + "</div>" +
       '<div class="big3d">' + petArt(d, i, 0, { controls: true }) + '<div class="barlbl" style="justify-content:center">Drag to spin</div></div>';
+    if (d.story) h += '<div class="story"><div class="chap' + (i === 5 ? " end" : "") + '" style="border-top:none"><div class="ch">' + chapterLabel(i) + '</div><div class="tt">' + esc(d.story.ch[i].t) + "</div><p>" + esc(d.story.ch[i].x) + "</p></div></div>";
     $("modal").innerHTML = h; $("modalBg").classList.add("on");
     $("x").onclick = closeModal;
   }
 
-  function openPet(id) {
+  function openPet(id, toStory) {
     var pt = state.pets[id], d = pt.def;
     var h = '<button class="x" id="x" aria-label="Close">×</button><div class="kicker">' + esc(d.modeLabel) + "</div><h1 style=\"margin:4px 0 8px\">" + esc(d.name) + " " + stageTag(pt) + "</h1>" + bar(pt);
     if (MODELS[d.dir + "/" + pt.stage]) h += '<div class="big3d">' + petArt(d, pt.stage, pt.prog, { controls: true }) + '<div class="barlbl" style="justify-content:center">Drag to spin</div></div>';
@@ -596,13 +627,28 @@
         (e.evo != null ? ' <span class="evo">✨ became ' + esc(stageName(d, e.evo)) + "</span>" : "") + '</span><span class="xp">+' + e.gain + "</span></div>";
     });
     h += "</div>";
+    h += storyHTML(d, pt.stage);
     $("modal").innerHTML = h; $("modalBg").classList.add("on");
+    if (toStory) { var so = $("modal").querySelector(".story"); if (so) setTimeout(function () { so.scrollIntoView({ block: "start" }); }, 30); }
     $("x").onclick = closeModal;
   }
   function closeModal() { $("modalBg").classList.remove("on"); }
   $("modalBg").onclick = function (e) { if (e.target === this) closeModal(); };
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 
+
+
+  // ---------- stories ----------
+  function chapterLabel(i) { return i === 5 ? "Final chapter" : "Chapter " + (i + 1); }
+  function storyHTML(d, stage) {
+    var st = d.story; if (!st) return "";
+    var h = '<div class="story"><h3>' + esc(d.name) + "'s story</h3><p class=\"intro\">" + esc(st.intro) + "</p>";
+    st.ch.forEach(function (c, i) {
+      if (i <= stage) h += '<div class="chap' + (i === 5 ? " end" : "") + '"><div class="ch">' + chapterLabel(i) + " · " + esc(stageName(d, i)) + '</div><div class="tt">' + esc(c.t) + "</div><p>" + esc(c.x) + "</p></div>";
+      else h += '<div class="chap locked">🔒 ' + chapterLabel(i) + " unlocks when " + esc(d.name) + " reaches " + esc(stageName(d, i)) + ".</div>";
+    });
+    return h + "</div>";
+  }
 
   // ---------- hatch / evolve cutscene ----------
   var hatchQueue = [], hatchBusy = false;
@@ -633,7 +679,7 @@
       newEl.classList.add("pop");
       txt.innerHTML = '<div class="k">' + (hatched ? "It hatched!" : isFinal ? "Final form unlocked" : "Evolved") + '</div><div class="big' + (isFinal ? " final" : "") + '">' +
         (isFinal ? esc(stageName(d, 5)) : esc(d.name) + " · " + STAGES[job.to]) + '</div><div class="k" style="letter-spacing:1px;text-transform:none">' +
-        esc(isFinal ? d.name + " is maxed out. Legend status." : d.modeLabel + " · next: " + stageName(d, job.to + 1)) + '</div><div class="tap">Tap to continue</div>';
+        esc(isFinal ? d.name + " is maxed out. Legend status." : d.modeLabel + " · next: " + stageName(d, job.to + 1)) + "</div>" + (d.story ? '<div class="chapline">📖 ' + (isFinal ? "Final chapter unlocked: read how " + esc(d.name) + "'s story ends" : "New chapter unlocked: " + esc(d.story.ch[job.to].t)) + "</div>" : "") + '<div class="tap">Tap to continue</div>';
       txt.classList.add("on");
     }
     // Reveal once the shake has played AND the new model has loaded (big models can take a few seconds).
