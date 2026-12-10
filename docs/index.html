@@ -237,8 +237,8 @@
   var STAGES = ["Egg", "Baby", "Kid", "Teen", "Adult", "LEGEND"];
   // Each pet's final stage has its own title (set with legend: on the pet).
   function stageName(d, s) { return s === 5 && d.legend ? d.legend : STAGES[s]; }
-  var MODE_STEPS = [0, 75, 200, 400, 650, 900];   // XP to reach each stage (mode pets)
-  var DUO_STEPS  = [0, 300, 900, 1800, 3000, 5000]; // XP to reach each stage (duo pet)
+  var MODE_STEPS = [0, 65, 175, 350, 575, 800];  // set from your average (~33 games/day, ~1,000 a season)   // XP to reach each stage (mode pets)
+  var DUO_STEPS  = [0, 300, 850, 1700, 2850, 4800]; // XP to reach each stage (duo pet)
   // Rare-mode boost: a mode pet earns more XP per game when its mode has produced less XP than average
   // across your ranked history. Recomputed from the data on every load, rounded to 0.5, between 1x and 4x.
   var BOOST_MIN = 1, BOOST_MAX = 4;
