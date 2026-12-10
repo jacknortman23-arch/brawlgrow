@@ -50,9 +50,9 @@ A `.glb` file (Meshy's GLB export) in the same spot, like `docs/pets/duo/5.glb`,
 - Win: **10 XP**.
 - Any game, win or lose: **+5** for each duo player with an S grade, **+2** for each A.
 - **Rare-mode boost:** a mode hero's XP is multiplied by (average XP earned per mode ÷ XP earned in its mode, across all tracked games), rounded to 0.5 and kept between 1× and 4×. It's recalculated from your whole ranked history every time the page loads, so since Heist is rare and hard to win, Stash earns about 3× per game; common modes stay at 1×. King always gets the normal amount.
-- Mode heroes: Baby 65 · Kid 175 · Teen 350 · Adult 575 · **Final 800 XP**.
-- King: Baby 300 · Kid 850 · Teen 1,700 · Adult 2,850 · **Final 4,800 XP**.
-- These targets come from your average of ~33 ranked games a day (~1,000 a season): the max is about 85% of what an average season earns, so playing your usual amount maxes everyone with a few days to spare.
+- Mode heroes: Baby 60 · Kid 165 · Teen 330 · Adult 540 · **Final 750 XP**.
+- King: Baby 275 · Kid 775 · Teen 1,550 · Adult 2,600 · **Final 4,400 XP**.
+- These targets are built around 30 ranked games a day (~930 a season): the max is about 85% of what an average season earns, so playing your usual amount maxes everyone with a few days to spare.
 - Hatching an egg takes about 6 wins in that mode (about 24 wins for King).
 - The page remembers what stage each hero was at the last time you looked. When one has grown, a full-screen cutscene plays: the old form shakes, flashes, and the new form bursts out (gold title for final forms). Several level-ups play one after another.
 - Preview any cutscene by adding `#hatch=<pet id>` (egg → baby) or `#hatch=<pet id>:<stage 1-5>` to the URL, e.g. `#hatch=bounty:5`.
